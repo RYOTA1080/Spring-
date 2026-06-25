@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Поставки</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="container">
+    <a class="back" href="/">← На главную</a>
+    <h1>Поставки</h1>
+
+    <div class="card">
+        <h3>Поиск</h3>
+        <form method="get" th:action="@{/shipments}" class="search">
+            <select name="searchField">
+        <option th:value="'id'" th:selected="${searchField == 'id'}">ID</option>
+        <option th:value="'order'" th:selected="${searchField == 'order'}">Заказ (id)</option>
+        <option th:value="'warehouse'" th:selected="${searchField == 'warehouse'}">Склад (название)</option>
+        <option th:value="'carrierName'" th:selected="${searchField == 'carrierName'}">Перевозчик</option>
+        <option th:value="'trackingNumber'" th:selected="${searchField == 'trackingNumber'}">Трек-номер</option>
+        <option th:value="'status'" th:selected="${searchField == 'status'}">Статус</option>
+            </select>
+            <input type="text" name="searchValue" th:value="${searchValue}" placeholder="значение">
+            <button type="submit">Найти</button>
+            <a class="btn-link" th:href="@{/shipments}">Сбросить</a>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Добавить запись</h3>
+        <form method="post" th:action="@{/shipments/add}" th:object="${form}" class="form-grid">
+      <div class="field">
+        <label>Заказ</label>
+        <select name="order">
+          <option value="">— выберите —</option>
+          <option th:each="o : ${orders}" th:value="${o.id}"
+                  th:text="${'#' + o.id + ' — ' + o.status}"
+                  th:selected="${form.order != null and form.order.id == o.id}"></option>
+        </select>
+        <span class="err" th:if="${#fields.hasErrors('order')}" th:errors="*{order}"></span>
+      </div>
+      <div class="field">
+        <label>Склад</label>
+        <select name="warehouse">
+          <option value="">— выберите —</option>
+          <option th:each="w : ${warehouses}" th:value="${w.id}"
+                  th:text="${w.name}"
+                  th:selected="${form.warehouse != null and form.warehouse.id == w.id}"></option>
+        </select>
+        <span class="err" th:if="${#fields.hasErrors('warehouse')}" th:errors="*{warehouse}"></span>
+      </div>
+      <div class="field">
+        <label>Дата отправки</label>
+        <input type="date" th:field="*{shippedDate}">
+        <span class="err" th:if="${#fields.hasErrors('shippedDate')}" th:errors="*{shippedDate}"></span>
+      </div>
+      <div class="field">
+        <label>Перевозчик</label>
+        <input type="text" th:field="*{carrierName}">
+        <span class="err" th:if="${#fields.hasErrors('carrierName')}" th:errors="*{carrierName}"></span>
+      </div>
+      <div class="field">
+        <label>Трек-номер</label>
+        <input type="text" th:field="*{trackingNumber}">
+        <span class="err" th:if="${#fields.hasErrors('trackingNumber')}" th:errors="*{trackingNumber}"></span>
+      </div>
+      <div class="field">
+        <label>Статус</label>
+        <input type="text" th:field="*{status}">
+        <span class="err" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
+      </div>
+            <div class="actions">
+                <button type="submit">Добавить</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card banner-error" th:if="${updateErrors}">
+        <strong>Ошибки при изменении:</strong>
+        <ul>
+            <li th:each="msg : ${updateErrors}" th:text="${msg}"></li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h3>Список (всего: <span th:text="${totalItems}"></span>)</h3>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Заказ</th><th>Склад</th><th>Дата отправки</th><th>Перевозчик</th><th>Трек-номер</th><th>Статус</th><th>Действия</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${items}">
+                <td th:text="${item.id}"></td><td th:text="${item.order != null ? '#' + item.order.id : ''}"></td><td th:text="${item.warehouse != null ? item.warehouse.name : ''}"></td><td th:text="${item.shippedDate}"></td><td th:text="${item.carrierName}"></td><td th:text="${item.trackingNumber}"></td><td th:text="${item.status}"></td>
+                <td class="row-actions">
+                    <form method="post" th:action="@{/shipments/update}" class="inline">
+                        <input type="hidden" name="id" th:value="${item.id}">
+            <select name="order">
+              <option value="">— выберите —</option>
+              <option th:each="o : ${orders}" th:value="${o.id}"
+                      th:text="${'#' + o.id + ' — ' + o.status}"
+                      th:selected="${item.order != null and item.order.id == o.id}"></option>
+            </select>
+            <select name="warehouse">
+              <option value="">— выберите —</option>
+              <option th:each="w : ${warehouses}" th:value="${w.id}"
+                      th:text="${w.name}"
+                      th:selected="${item.warehouse != null and item.warehouse.id == w.id}"></option>
+            </select>
+            <input type="date" name="shippedDate" th:value="${item.shippedDate}">
+            <input type="text" name="carrierName" th:value="${item.carrierName}">
+            <input type="text" name="trackingNumber" th:value="${item.trackingNumber}">
+            <input type="text" name="status" th:value="${item.status}">
+                        <button type="submit">Изменить</button>
+                    </form>
+                    <form method="post" th:action="@{/shipments/delete}" class="inline">
+                        <input type="hidden" name="id" th:value="${item.id}">
+                        <button type="submit" class="danger">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(items)}">
+                <td th:colspan="8" class="empty">Нет записей</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination" th:if="${totalPages > 0}">
+            <a th:if="${currentPage > 1}"
+               th:href="@{/shipments(page=${currentPage - 1}, searchField=${searchField}, searchValue=${searchValue})}">Назад</a>
+            <span th:each="i : ${#numbers.sequence(1, totalPages)}">
+                <a th:href="@{/shipments(page=${i}, searchField=${searchField}, searchValue=${searchValue})}"
+                   th:text="${i}" th:classappend="${i == currentPage} ? 'active' : ''"></a>
+            </span>
+            <a th:if="${currentPage < totalPages}"
+               th:href="@{/shipments(page=${currentPage + 1}, searchField=${searchField}, searchValue=${searchValue})}">Вперёд</a>
+            <div class="page-info">Страница <span th:text="${currentPage}"></span> из <span th:text="${totalPages}"></span></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
