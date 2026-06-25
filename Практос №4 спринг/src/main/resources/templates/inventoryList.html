@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Инвентарь</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="container">
+    <a class="back" href="/">← На главную</a>
+    <h1>Инвентарь</h1>
+
+    <div class="card">
+        <h3>Поиск</h3>
+        <form method="get" th:action="@{/inventory}" class="search">
+            <select name="searchField">
+        <option th:value="'id'" th:selected="${searchField == 'id'}">ID</option>
+        <option th:value="'productId'" th:selected="${searchField == 'productId'}">Код товара</option>
+        <option th:value="'warehouseId'" th:selected="${searchField == 'warehouseId'}">Код склада</option>
+        <option th:value="'quantityOnWarehouse'" th:selected="${searchField == 'quantityOnWarehouse'}">Количество на складе</option>
+            </select>
+            <input type="text" name="searchValue" th:value="${searchValue}" placeholder="значение">
+            <button type="submit">Найти</button>
+            <a class="btn-link" th:href="@{/inventory}">Сбросить</a>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Добавить запись</h3>
+        <form method="post" th:action="@{/inventory/add}" th:object="${form}" class="form-grid">
+      <div class="field">
+        <label>Код товара</label>
+        <input type="number" th:field="*{productId}">
+        <span class="err" th:if="${#fields.hasErrors('productId')}" th:errors="*{productId}"></span>
+      </div>
+      <div class="field">
+        <label>Код склада</label>
+        <input type="number" th:field="*{warehouseId}">
+        <span class="err" th:if="${#fields.hasErrors('warehouseId')}" th:errors="*{warehouseId}"></span>
+      </div>
+      <div class="field">
+        <label>Количество на складе</label>
+        <input type="number" th:field="*{quantityOnWarehouse}">
+        <span class="err" th:if="${#fields.hasErrors('quantityOnWarehouse')}" th:errors="*{quantityOnWarehouse}"></span>
+      </div>
+            <div class="actions">
+                <button type="submit">Добавить</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card banner-error" th:if="${updateErrors}">
+        <strong>Ошибки при изменении:</strong>
+        <ul>
+            <li th:each="msg : ${updateErrors}" th:text="${msg}"></li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h3>Список (всего: <span th:text="${totalItems}"></span>)</h3>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Код товара</th><th>Код склада</th><th>Количество на складе</th><th>Действия</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${items}">
+                <td th:text="${item.id}"></td><td th:text="${item.productId}"></td><td th:text="${item.warehouseId}"></td><td th:text="${item.quantityOnWarehouse}"></td>
+                <td class="row-actions">
+                    <form method="post" th:action="@{/inventory/update}" class="inline">
+                        <input type="hidden" name="id" th:value="${item.id}">
+            <input type="number" name="productId" th:value="${item.productId}">
+            <input type="number" name="warehouseId" th:value="${item.warehouseId}">
+            <input type="number" name="quantityOnWarehouse" th:value="${item.quantityOnWarehouse}">
+                        <button type="submit">Изменить</button>
+                    </form>
+                    <form method="post" th:action="@{/inventory/delete}" class="inline">
+                        <input type="hidden" name="id" th:value="${item.id}">
+                        <button type="submit" class="danger">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(items)}">
+                <td th:colspan="5" class="empty">Нет записей</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination" th:if="${totalPages > 0}">
+            <a th:if="${currentPage > 1}"
+               th:href="@{/inventory(page=${currentPage - 1}, searchField=${searchField}, searchValue=${searchValue})}">Назад</a>
+            <span th:each="i : ${#numbers.sequence(1, totalPages)}">
+                <a th:href="@{/inventory(page=${i}, searchField=${searchField}, searchValue=${searchValue})}"
+                   th:text="${i}" th:classappend="${i == currentPage} ? 'active' : ''"></a>
+            </span>
+            <a th:if="${currentPage < totalPages}"
+               th:href="@{/inventory(page=${currentPage + 1}, searchField=${searchField}, searchValue=${searchValue})}">Вперёд</a>
+            <div class="page-info">Страница <span th:text="${currentPage}"></span> из <span th:text="${totalPages}"></span></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

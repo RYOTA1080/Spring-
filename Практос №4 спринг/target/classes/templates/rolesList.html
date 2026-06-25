@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Роли</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="container">
+    <a class="back" href="/">← На главную</a>
+    <h1>Роли</h1>
+
+    <div class="card">
+        <h3>Поиск</h3>
+        <form method="get" th:action="@{/roles}" class="search">
+            <select name="searchField">
+        <option th:value="'id'" th:selected="${searchField == 'id'}">ID</option>
+        <option th:value="'role'" th:selected="${searchField == 'role'}">Название роли</option>
+            </select>
+            <input type="text" name="searchValue" th:value="${searchValue}" placeholder="значение">
+            <button type="submit">Найти</button>
+            <a class="btn-link" th:href="@{/roles}">Сбросить</a>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Добавить запись</h3>
+        <form method="post" th:action="@{/roles/add}" th:object="${form}" class="form-grid">
+      <div class="field">
+        <label>Название роли</label>
+        <input type="text" th:field="*{role}">
+        <span class="err" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></span>
+      </div>
+            <div class="actions">
+                <button type="submit">Добавить</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card banner-error" th:if="${updateErrors}">
+        <strong>Ошибки при изменении:</strong>
+        <ul>
+            <li th:each="msg : ${updateErrors}" th:text="${msg}"></li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h3>Список (всего: <span th:text="${totalItems}"></span>)</h3>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Название роли</th><th>Действия</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${items}">
+                <td th:text="${item.id}"></td><td th:text="${item.role}"></td>
+                <td class="row-actions">
+                    <form method="post" th:action="@{/roles/update}" class="inline">
+                        <input type="hidden" name="id" th:value="${item.id}">
+            <input type="text" name="role" th:value="${item.role}">
+                        <button type="submit">Изменить</button>
+                    </form>
+                    <form method="post" th:action="@{/roles/delete}" class="inline">
+                        <input type="hidden" name="id" th:value="${item.id}">
+                        <button type="submit" class="danger">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(items)}">
+                <td th:colspan="3" class="empty">Нет записей</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination" th:if="${totalPages > 0}">
+            <a th:if="${currentPage > 1}"
+               th:href="@{/roles(page=${currentPage - 1}, searchField=${searchField}, searchValue=${searchValue})}">Назад</a>
+            <span th:each="i : ${#numbers.sequence(1, totalPages)}">
+                <a th:href="@{/roles(page=${i}, searchField=${searchField}, searchValue=${searchValue})}"
+                   th:text="${i}" th:classappend="${i == currentPage} ? 'active' : ''"></a>
+            </span>
+            <a th:if="${currentPage < totalPages}"
+               th:href="@{/roles(page=${currentPage + 1}, searchField=${searchField}, searchValue=${searchValue})}">Вперёд</a>
+            <div class="page-info">Страница <span th:text="${currentPage}"></span> из <span th:text="${totalPages}"></span></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
